@@ -1,11 +1,11 @@
-import React, { useEffect, useState , startTransition } from 'react';
-import { useOptimistic } from 'react';
-import styled from 'styled-components'; // (Or use Tailwind CSS classes)
+import React, { useEffect, useState, startTransition } from "react";
+import { useOptimistic } from "react";
+import styled from "styled-components"; // (Or use Tailwind CSS classes)
 
 // --- Styled Components for Clean UI ---
 
 const PageContainer = styled.div`
-  font-family: 'Poppins', sans-serif; // (Use a modern, clean font)
+  font-family: "Poppins", sans-serif; // (Use a modern, clean font)
   background-color: #f9fafb; // Very light grey background
   color: #1a202c; // Dark, readable text
   min-height: 100vh;
@@ -32,12 +32,16 @@ const FormSection = styled.section`
   background-color: #ffffff;
   padding: 2.5rem;
   border-radius: 1rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
   margin-bottom: 3rem;
   transition: box-shadow 0.3s ease;
 
   &:hover {
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    box-shadow:
+      0 10px 15px -3px rgba(0, 0, 0, 0.1),
+      0 4px 6px -2px rgba(0, 0, 0, 0.05);
   }
 `;
 
@@ -82,7 +86,8 @@ const StarRating = styled.div`
 
 const Star = styled.span`
   font-size: 2.5rem;
-  color: ${props => props.$active ? '#f6ad55' : '#cbd5e0'}; // Active accent vs inactive grey
+  color: ${(props) =>
+    props.$active ? "#f6ad55" : "#cbd5e0"}; // Active accent vs inactive grey
   transition: color 0.1s ease;
 
   &:hover {
@@ -123,7 +128,9 @@ const SubmitButton = styled.button`
   border: none;
   border-radius: 0.5rem;
   cursor: pointer;
-  transition: background-color 0.2s, transform 0.1s;
+  transition:
+    background-color 0.2s,
+    transform 0.1s;
 
   &:hover {
     background-color: #dd6b20;
@@ -188,25 +195,24 @@ const CardTime = styled.span`
   align-self: flex-end;
 `;
 
-
 // --- Main App Component ---
 
 function FoodReviewApp() {
   // 1. State for Form Inputs
-  const [name, setName] = useState('');
+  const [name, setName] = useState("");
   const [rating, setRating] = useState(0); // 0 to 5
-  const [review, setReview] = useState('');
+  const [review, setReview] = useState("");
 
   // 2. State for the list of reviews (FRONTEND ONLY DEMO)
   // Initially empty, as your user requested to show only after submit.
   const [reviews, setReviews] = useState([]);
 
-  const [optimisticReviews , addOptimisticReviews] = useOptimistic(reviews , (currentReviews , newReviews) => {
-    return [
-      newReviews , 
-      ...currentReviews 
-    ]
-  })
+  const [optimisticReviews, addOptimisticReviews] = useOptimistic(
+    reviews,
+    (currentReviews, newReviews) => {
+      return [newReviews, ...currentReviews];
+    },
+  );
 
   // --- Functions to handle interactions ---
 
@@ -219,176 +225,116 @@ function FoodReviewApp() {
     setReview(e.target.value.substring(0, 100)); // Cap at 100 characters in the UI
   };
 
-  // const handleSubmit = (e) => {
-  //   e.preventDefault();
+  const fetchReviews = async () => {
+    try {
+      const response = await fetch("http://localhost:3000/api/reviews", {
+        credentials: "include",
+      });
 
-  //   // -- VALIDATION ---
-  //   // User requested minimum 5 characters, max 100
-  //   if (rating === 0) {
-  //     alert('Please select a star rating.');
-  //     return;
-  //   }
-  //   if (review.length < 5) {
-  //     alert('Your review must be at least 5 characters long.');
-  //     return;
-  //   }
+      const data = await response.json();
+      console.log("frontend data", data);
 
-  //   // -- Create the new review object (FRONTEND ONLY DEMO) --
-  //   const newReview = {
-  //     id: Date.now(), // Unique ID for local list
-  //     // "Select name or if skipped it's guest" - handle this logic here:
-  //     reviewer: name.trim() ? name.trim() : 'Guest',
-  //     rating: rating,
-  //     text: review,
-  //     time: new Date().toLocaleTimeString(), // A placeholder time
-  //   };
-
-  //   // -- ADD TO LIST (LOCAL ONLY) ---
-  //   // This is the specific request to add the review *and show the list*
-  //   setReviews([newReview, ...reviews]); // Add to the TOP of the list for fresh look
-
-  //   // -- Reset the form for a clean experience --
-  //   setName('');
-  //   setRating(0);
-  //   setReview('');
-  // };
-
-
-  // const handleSubmit = (e) => {
-  //   e.preventDefault();
-
-  //   const response = await fetch("/api/reviews" , {
-  //     method : "POST" ,
-
-  //     credentials : "include",
-  //     headers : {
-  //       "Content-Type" : "application/json", 
-  //     },
-  //     body : JSON.stringify({
-  //       name : name.trim() ? name.trim() : 'Guest', 
-  //       rating ,
-  //       message : review ,
-  //     }),
-  //   });
-
-  //   const data = response.json();
-  //   console.log(data);
-
-  //    setName('');
-  //   setRating(0);
-  //   setReview('');
-
-  // }
-
-      const fetchReviews = async() => {
-      try {
-        const response = await fetch("http://localhost:3000/api/reviews" , {
-          credentials : "include",
-
-        });
-  
-        const data = await response.json();
-        console.log("frontend data" ,  data);
-  
-        setReviews(data.data);
-      } catch (error) {
-        throw new Error ;
-        console.log(error)        
-      }
+      setReviews(data.data);
+    } catch (error) {
+      throw new Error();
+      console.log(error);
     }
-
+  };
 
   const handleSubmit = async (e) => {
     try {
-    console.log("hello submit ")
-  e.preventDefault();
+      console.log("hello submit ");
+      e.preventDefault();
 
-  if (rating === 0) {
-    alert("Please select rating");
-    return;
-  }
+      if (rating === 0) {
+        alert("Please select rating");
+        return;
+      }
 
-  if (review.length < 5 || review.length > 100) {
-    alert("Review must be between 5 and 100 characters");
-    return;
-  }
+      if (review.length < 5 || review.length > 100) {
+        alert("Review must be between 5 and 100 characters");
+        return;
+      }
 
-  const optimisticReview = {
-    id : Date.now , 
-    name : name.trim() || "Guest" ,
-    rating ,
-    message : review ,
-    pending :  true ,
-  }
-   startTransition(() => {
-    addOptimisticReviews(optimisticReview);
-   })
-  
-
-   console.log("before fetch");
-    const response = await fetch("http://localhost:3000/api/reviews", {
-      method: "POST",
-
-      credentials: "include",
-
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      body: JSON.stringify({
+      const optimisticReview = {
+        id: Date.now,
         name: name.trim() || "Guest",
         rating,
         message: review,
-      }),
-    });
-     console.log("after fetched ")
-    const data = await response.json();
-    console.log("fetched data" ,  data )
+        pending: true,
+      };
+      startTransition(() => {
+        addOptimisticReviews(optimisticReview);
+      });
 
-    if (!response.ok) {
+      console.log("before fetch");
+      const response = await fetch("http://localhost:3000/api/reviews", {
+        method: "POST",
+
+        credentials: "include",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          name: name.trim() || "Guest",
+          rating,
+          message: review,
+        }),
+      });
+      console.log("after fetched ");
+      const data = await response.json();
+      console.log("fetched data", data);
+
+      if (!response.ok) {
+        alert(data.message);
+        return;
+      }
+
       alert(data.message);
-      return;
+
+      // Refresh Reviews
+      fetchReviews();
+
+      // Reset Form
+      setName("");
+      setRating(0);
+      setReview("");
+    } catch (error) {
+      console.log("Fetch Error : ", error);
     }
+  };
 
-    alert(data.message);
-
-    // Refresh Reviews
-    fetchReviews();
-
-    // Reset Form
-    setName("");
-    setRating(0);
-    setReview("");
-  } catch (error) {
-    console.log( "Fetch Error : ", error);
-  }
-};
-
- 
   useEffect(() => {
-    fetchReviews()
-  } , [])
-
+    fetchReviews();
+  }, []);
 
   // --- Render the UI ---
 
   return (
     <PageContainer>
       <Header>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
           {/* Example Icon/Logo */}
-          <span style={{ fontSize: '2.5rem' }}>🍲</span>
+          <span style={{ fontSize: "2.5rem" }}>🍲</span>
           <Title>FOOD REVIEW BY AREEBA</Title>
         </div>
         {/* Simple Avatar Placeholder */}
-        <div style={{ width: '40px', height: '40px', background: '#cbd5e0', borderRadius: '50%' }}></div>
+        <div
+          style={{
+            width: "40px",
+            height: "40px",
+            background: "#cbd5e0",
+            borderRadius: "50%",
+          }}
+        ></div>
       </Header>
 
       {/* --- INPUT FORM SECTION --- */}
       <FormSection>
         <FormTitle>ADD YOUR REVIEW</FormTitle>
         <form onSubmit={handleSubmit}>
-
           <InputGroup>
             <Label htmlFor="userName">Your Name (Optional)</Label>
             <NameInput
@@ -434,7 +380,6 @@ function FoodReviewApp() {
         </form>
       </FormSection>
 
-
       {/* --- REVIEW LIST SECTION --- */}
       {/* Show this only if reviews exist */}
       {reviews.length > 0 && (
@@ -442,13 +387,19 @@ function FoodReviewApp() {
           <ListTitle>RECENT REVIEWS</ListTitle>
 
           {/* Map through the local reviews array to create cards */}
-          {optimisticReviews.map((rev , index) => (
+          {optimisticReviews.map((rev, index) => (
             <ReviewCard key={index}>
               <CardHeader>
                 <CardStars>
                   {/* Generate stars based on rating */}
-                  {Array.from({ length: rev.rating }).map((_, i) => <span key={i}>★</span>)}
-                  {Array.from({ length: 5 - rev.rating }).map((_, i) => <span key={rev.rating + i} style={{ color: '#cbd5e0' }}>☆</span>)}
+                  {Array.from({ length: rev.rating }).map((_, i) => (
+                    <span key={i}>★</span>
+                  ))}
+                  {Array.from({ length: 5 - rev.rating }).map((_, i) => (
+                    <span key={rev.rating + i} style={{ color: "#cbd5e0" }}>
+                      ☆
+                    </span>
+                  ))}
                 </CardStars>
                 <CardReviewer>by {rev.name}</CardReviewer>
               </CardHeader>
@@ -460,7 +411,14 @@ function FoodReviewApp() {
       )}
 
       {/* Clean simple footer */}
-      <footer style={{ marginTop: '4rem', textAlign: 'center', color: '#a0aec0', fontSize: '0.9rem' }}>
+      <footer
+        style={{
+          marginTop: "4rem",
+          textAlign: "center",
+          color: "#a0aec0",
+          fontSize: "0.9rem",
+        }}
+      >
         &copy; 2024 Areeba's Kitchen. Minimal design for great taste.
       </footer>
     </PageContainer>
